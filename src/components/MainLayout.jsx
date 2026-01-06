@@ -1,54 +1,41 @@
 import React from 'react';
 
-// props에 onLogout이 추가되었습니다.
-const MainLayout = ({ children, currentTab, onTabChange, onLogout }) => {
+function MainLayout({ children, currentTab, onTabChange }) {
+  // 하단 탭바 스타일
+  const navStyle = {
+    position: 'fixed', bottom: 0, left: 0, right: 0,
+    height: '60px', background: '#fff', borderTop: '1px solid #ddd',
+    display: 'flex', justifyContent: 'space-around', alignItems: 'center',
+    zIndex: 1000
+  };
+
+  const btnStyle = (tabName) => ({
+    border: 'none', background: 'none', fontSize: '24px', cursor: 'pointer',
+    color: currentTab === tabName ? '#000' : '#ccc'
+  });
+
   return (
-    <div className="app-container">
-      {/* 1. 상단 헤더 */}
-      <header className="app-header">
-        <div className="brand-logo">TripLink</div>
-        <div className="header-icons">
-          {/* 로그아웃 버튼에 기능 연결 */}
-          <button onClick={onLogout} className="icon-btn">
-            <i className="fas fa-sign-out-alt"></i>
-          </button>
-          
-          <button onClick={() => alert('웹앱 설정 모달 (준비중)')} className="icon-btn">
-            <i className="fas fa-cog"></i>
-          </button>
-        </div>
-      </header>
-
+    <div style={{ paddingBottom: '70px' }}>
       {/* 메인 콘텐츠 영역 */}
-      <main className="app-content">
-        {children}
-      </main>
+      {children}
 
-      {/* 2. 하단 내비게이션 */}
-      <nav className="bottom-nav">
-        <button 
-          className={`nav-item ${currentTab === 'home' ? 'active' : ''}`} 
-          onClick={() => onTabChange('home')}
-        >
-          <i className="fas fa-home"></i>
+      {/* 하단 내비게이션 바 */}
+      <nav style={navStyle}>
+        <button style={btnStyle('home')} onClick={() => onTabChange('home')}>
+          🏠 {/* 홈 */}
         </button>
         
-        <button 
-          className={`nav-item ${currentTab === 'create' ? 'active' : ''}`} 
-          onClick={() => onTabChange('create')}
-        >
-          <i className="fas fa-plus-circle plus-icon"></i>
+        {/* ★ 조건문 없이 무조건 보여줍니다 ★ */}
+        <button style={btnStyle('create')} onClick={() => onTabChange('create')}>
+          ➕ {/* 글쓰기 */}
         </button>
-        
-        <button 
-          className={`nav-item ${currentTab === 'mypage' ? 'active' : ''}`} 
-          onClick={() => onTabChange('mypage')}
-        >
-          <i className="fas fa-user"></i>
+
+        <button style={btnStyle('mypage')} onClick={() => onTabChange('mypage')}>
+          👤 {/* 마이페이지 */}
         </button>
       </nav>
     </div>
   );
-};
+}
 
 export default MainLayout;
