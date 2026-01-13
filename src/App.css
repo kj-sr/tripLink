@@ -514,3 +514,149 @@ body {
   font-size: 0.8rem;
   color: #9ca3af;
 }
+
+/* --- 여행 의뢰서(CreateTrip) NEW 스타일 --- */
+
+.create-trip-container {
+  background-color: #f5f7fa; /* 조금 더 차분한 배경색 */
+  min-height: 100vh;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+.create-trip-card {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  padding: 40px;
+  max-width: 700px; /* 양옆 분할을 위해 폭을 조금 넓힘 */
+  margin: 0 auto;
+  border: 1px solid #eee;
+}
+
+.create-trip-header {
+  text-align: center;
+  margin-bottom: 40px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 20px;
+}
+
+.create-trip-header h2 {
+  font-size: 24px;
+  color: #333;
+  margin: 0;
+}
+
+/* 섹션 구분 */
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 15px;
+  border-left: 4px solid #0095f6; /* 포인트 컬러바 */
+  padding-left: 10px;
+}
+
+.input-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.input-group {
+  flex: 1; /* 공간 균등 분배 */
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #777;
+  margin-bottom: 8px;
+}
+
+.input-field {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: #fff;
+}
+
+/* 캘린더 커스텀 */
+.date-picker-custom {
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* 우선순위 체크박스 그룹 */
+.priority-group {
+  display: flex;
+  gap: 10px;
+}
+
+.priority-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  cursor: pointer;
+  background: #f9f9f9;
+  padding: 8px 12px;
+  border-radius: 20px;
+  border: 1px solid #eee;
+}
+
+/* 하단 긍정/부정 분할 영역 (핵심!) */
+.split-container {
+  display: flex;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.split-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.split-box textarea {
+  resize: none;
+  height: 150px;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 긍정(Like) 스타일 */
+.like-box textarea {
+  border: 2px solid #a3d9ff;
+  background-color: #f0f9ff;
+}
+.like-title { color: #007bff; font-weight: bold; margin-bottom: 8px; }
+
+/* 부정(Dislike) 스타일 */
+.hate-box textarea {
+  border: 2px solid #ffb3b3;
+  background-color: #fff0f0;
+}
+.hate-title { color: #ff4d4f; font-weight: bold; margin-bottom: 8px; }
+
+/* 제출 버튼 */
+.submit-btn {
+  width: 100%;
+  margin-top: 30px;
+  padding: 18px;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.submit-btn:hover { background: #000; }

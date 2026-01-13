@@ -1,108 +1,246 @@
 import React, { useState } from 'react';
-import { db } from '../firebase';
+import { db } from '../firebase'; 
 import { collection, addDoc } from "firebase/firestore";
 
-const locationsData = {
-  '국내': { '서울': ['강남', '홍대'], '강원': ['속초', '강릉'], '제주': ['제주', '서귀포'] },
-  '해외': { '아시아': ['일본', '베트남'], '유럽': ['영국', '프랑스'] }
-};
+// 달력
+import DatePicker, { registerLocale } from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css"; 
+import ko from 'date-fns/locale/ko'; 
+registerLocale('ko', ko);
 
-const CreateTrip = ({ currentUser, onCompleted }) => {
-  const [tripData, setTripData] = useState({
-    location: '', date: '', theme: '', people: '', budget: '', detail: ''
-  });
-  const [activeSheet, setActiveSheet] = useState(null);
+function CreateTrip({ currentUser, onCompleted }) {
+  // --- 1. 기본 정보 (인원, 일정, 지역) ---
+  const [personnel, setPersonnel] = useState(1);
+  const [isMixedGender, setIsMixedGender] = useState(false);
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [startDate, endDate] = dateRange;
   
-  // 지역 선택 로직 상태
-  const [locStep, setLocStep] = useState(1);
-  const [selectedMainLoc, setSelectedMainLoc] = useState('');
-  const [selectedSubLoc, setSelectedSubLoc] = useState('');
+  // 지역 데이터 (예시)
+  const locations = {
+    "대한민국": ["서울", "제주", "부산", "강릉", "여수"],
+    "일본": ["도쿄", "오사카", "후쿠오카", "삿포로"],
+    "동남아": ["방콕", "다낭", "세부", "발리"],
+    "유럽": ["파리", "런던", "로마", "바르셀로나"]
+  };
+  const [country, setCountry] = useState("대한민국");
+  const [city, setCity] = useState("서울");
 
-  // --- 핸들러 및 DB 저장 ---
-  const handleSubmit = async () => {
-    // 유효성 검사
-    if(!tripData.location || !tripData.theme) return alert("최소한 지역과 테마는 선택해주세요!");
+  // --- 2. 상세 조건 (테마, 예산, 우선순위) ---
+  const [theme, setTheme] = useState("");
+  const [budget, setBudget] = useState(10); // 단위: 만원
+  const [priorities, setPriorities] = useState({
+    accommodation: false,
+    food: false,
+    transport: false
+  });
+
+  // --- 3. 긍정/부정 요구사항 (화면 양분할) ---
+  const [positiveReq, setPositiveReq] = useState("");
+  const [negativeReq, setNegativeReq] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!startDate || !endDate) {
+      alert("여행 일정을 선택해주세요!");
+      return;
+    }
 
     try {
+      // 우선순위 선택된 것만 배열로 변환
+      const selectedPriorities = Object.keys(priorities).filter(key => priorities[key]);
+
       await addDoc(collection(db, "requests"), {
-        ...tripData,
-        name: currentUser.username, // 작성자 이름
-        uid: currentUser.username,  // 작성자 ID (여기선 username을 id로 사용)
-        createdAt: Date.now()
+        userId: currentUser.uid,
+        userEmail: currentUser.email,
+        nickname: currentUser.nickname || "익명",
+        
+        // 새로 추가된 필드들
+        title: `${city} 여행 (${personnel}명)`, // 제목 자동 생성
+        personnel: personnel,
+        isMixedGender: isMixedGender,
+        startDate: startDate.toLocaleDateString(),
+        endDate: endDate.toLocaleDateString(),
+        country: country,
+        city: city,
+        theme: theme,
+        budget: budget * 10000, // 원 단위 저장
+        priorities: selectedPriorities,
+        positiveReq: positiveReq,
+        negativeReq: negativeReq,
+        
+        createdAt: new Date(),
+        role: currentUser.role || 'member'
       });
-      alert("여행 계획이 등록되었습니다!");
-      onCompleted(); // 홈 화면으로 이동
-    } catch (e) {
-      console.error(e);
-      alert("저장 실패");
+
+      alert("꼼꼼한 의뢰서가 등록되었습니다! 플래너들이 곧 확인합니다.");
+      onCompleted(); 
+    } catch (error) {
+      console.error(error);
+      alert("등록 실패: " + error.message);
     }
   };
 
-  const openSheet = (type) => { setActiveSheet(type); setLocStep(1); };
-  const closeSheet = () => setActiveSheet(null);
-  const handleSelect = (key, value) => {
-    setTripData({ ...tripData, [key]: value });
-    closeSheet();
-  };
-
-  // ... (이전 코드의 renderLocationContent, Card 컴포넌트 등 UI 로직은 동일) ...
-  // 지면 관계상 핵심 UI만 유지하고 위쪽 로직을 그대로 사용하세요.
-  // 아래는 UI 렌더링 부분입니다.
-
-  const renderLocationContent = () => {
-      if (locStep === 1) {
-        return <div className="grid-2-col">{['국내', '해외'].map(t => <button key={t} onClick={()=>{setSelectedMainLoc(t);setLocStep(2)}} className="option-btn large">{t}</button>)}</div>;
-      } else if (locStep === 2) {
-        return <div className="grid-3-col">{Object.keys(locationsData[selectedMainLoc]).map(r => <button key={r} onClick={()=>{setSelectedSubLoc(r);setLocStep(3)}} className="option-btn">{r}</button>)}</div>;
-      } else {
-        return <div className="grid-2-col">{locationsData[selectedMainLoc][selectedSubLoc].map(c => <button key={c} onClick={()=>handleSelect('location', `${selectedSubLoc} ${c}`)} className="option-btn active-bg">{c}</button>)}</div>;
-      }
+  // 우선순위 체크박스 핸들러
+  const handlePriorityChange = (e) => {
+    setPriorities({ ...priorities, [e.target.name]: e.target.checked });
   };
 
   return (
-    <div className="create-container">
-      <h2 className="page-title">새로운 여행 만들기</h2>
-      <div className="cards-grid">
-        <Card type="location" icon="fa-map-marker-alt" label="지역" value={tripData.location} onClick={() => openSheet('location')} />
-        <Card type="date" icon="fa-calendar-alt" label="일정" value={tripData.date} onClick={() => openSheet('date')} />
-        <Card type="theme" icon="fa-star" label="테마" value={tripData.theme} onClick={() => openSheet('theme')} />
-        <Card type="people" icon="fa-users" label="인원" value={tripData.people} onClick={() => openSheet('people')} />
-        <Card type="budget" icon="fa-coins" label="예산" value={tripData.budget} onClick={() => openSheet('budget')} />
-      </div>
+    <div className="create-trip-container">
+      <div className="create-trip-card">
+        <div className="create-trip-header">
+          <h2>📝 맞춤 여행 의뢰서</h2>
+          <p style={{color: '#888', fontSize: '14px', marginTop: '5px'}}>플래너에게 당신의 취향을 자세히 알려주세요.</p>
+        </div>
+        
+        <form onSubmit={handleSubmit}>
+          
+          {/* Section 1: 최상단 기본 정보 */}
+          <div className="section-title">1. 기본 여행 정보</div>
+          
+          <div className="input-row">
+            {/* 1. 인원 & 혼성여부 */}
+            <div className="input-group">
+              <label className="label">인원 (명)</label>
+              <div style={{display:'flex', alignItems:'center', gap:'10px'}}>
+                <input 
+                  type="number" min="1" max="50" 
+                  value={personnel} onChange={(e)=>setPersonnel(e.target.value)}
+                  className="input-field" style={{width: '60px'}}
+                />
+                <label style={{fontSize: '13px', display:'flex', alignItems:'center'}}>
+                  <input 
+                    type="checkbox" 
+                    checked={isMixedGender} onChange={(e)=>setIsMixedGender(e.target.checked)} 
+                  /> 혼성
+                </label>
+              </div>
+            </div>
 
-      <div className="input-group">
-        <label>상세 내용</label>
-        <textarea className="detail-textarea" placeholder="구체적인 요구사항을 적어주세요." value={tripData.detail} onChange={(e) => setTripData({...tripData, detail: e.target.value})} />
-      </div>
-
-      <button className="submit-btn" onClick={handleSubmit}>계획 생성하기</button>
-
-      {activeSheet && (
-        <>
-          <div className="overlay active" onClick={closeSheet}></div>
-          <div className="bottom-sheet active">
-            <div className="sheet-handle"></div>
-            <h3 className="sheet-title">옵션 선택</h3>
-            <div className="sheet-content">
-              {activeSheet === 'location' && renderLocationContent()}
-              {/* 날짜, 테마, 인원, 예산 UI는 이전 코드와 동일하게 유지 (분량상 생략, 이전 코드 복붙 권장) */}
-               {activeSheet === 'theme' && <div className="list-options">{['자유','힐링','맛집탐방','성지순례','액티비티'].map(t=><button key={t} onClick={()=>handleSelect('theme',t)} className="list-btn">{t}</button>)}</div>}
-               {activeSheet === 'people' && <div className="grid-4-col">{[1,2,3,4,5,6].map(n=><button key={n} onClick={()=>handleSelect('people',`${n}명`)} className="option-btn">{n}명</button>)}<button onClick={()=>handleSelect('people','7명 이상')} className="option-btn col-span-2">7명 이상</button></div>}
-               {activeSheet === 'budget' && <div className="list-options">{[10,20,30,40,50].map(n=><button key={n} onClick={()=>handleSelect('budget',`${n}~${n+10}만원`)} className="list-btn">{n}~{n+10}만원</button>)}</div>}
+            {/* 2. 일정 (캘린더) */}
+            <div className="input-group" style={{flex: 2}}>
+              <label className="label">여행 일정</label>
+              <DatePicker
+                selectsRange={true}
+                startDate={startDate}
+                endDate={endDate}
+                onChange={(update) => setDateRange(update)}
+                dateFormat="yyyy.MM.dd"
+                locale="ko"
+                placeholderText="날짜를 선택하세요"
+                className="input-field date-picker-custom"
+              />
             </div>
           </div>
-        </>
-      )}
+
+          {/* 3. 지역 (국가 -> 도시) */}
+          <div className="input-row">
+            <div className="input-group">
+              <label className="label">국가</label>
+              <select 
+                value={country} 
+                onChange={(e) => { setCountry(e.target.value); setCity(locations[e.target.value][0]); }} 
+                className="input-field"
+              >
+                {Object.keys(locations).map(nation => (
+                  <option key={nation} value={nation}>{nation}</option>
+                ))}
+              </select>
+            </div>
+            <div className="input-group">
+              <label className="label">도시</label>
+              <select 
+                value={city} 
+                onChange={(e) => setCity(e.target.value)} 
+                className="input-field"
+              >
+                {locations[country].map(c => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <hr style={{margin: '30px 0', border: 'none', borderTop: '1px dashed #ddd'}} />
+
+          {/* Section 2: 상세 조건 */}
+          <div className="section-title">2. 상세 조건</div>
+
+          <div className="input-row">
+            {/* 4. 여행 테마 */}
+            <div className="input-group">
+              <label className="label">여행 테마</label>
+              <input 
+                type="text" placeholder="예: 힐링, 먹방, 액티비티" 
+                value={theme} onChange={(e)=>setTheme(e.target.value)}
+                className="input-field"
+              />
+            </div>
+
+            {/* 5. 예산 (10만원 단위) */}
+            <div className="input-group">
+              <label className="label">1인당 예산: {budget}만원</label>
+              <input 
+                type="range" min="10" max="100" step="10" 
+                value={budget} onChange={(e)=>setBudget(e.target.value)}
+                style={{width: '100%', cursor: 'pointer'}}
+              />
+              <div style={{display:'flex', justifyContent:'space-between', fontSize:'12px', color:'#999'}}>
+                <span>10만</span><span>50만</span><span>100만+</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 6. 우선순위 */}
+          <div className="input-group" style={{marginBottom: '20px'}}>
+            <label className="label">가장 신경 쓰는 요소 (중복 가능)</label>
+            <div className="priority-group">
+              <label className="priority-label">
+                <input type="checkbox" name="accommodation" checked={priorities.accommodation} onChange={handlePriorityChange} /> 
+                🏨 숙소
+              </label>
+              <label className="priority-label">
+                <input type="checkbox" name="food" checked={priorities.food} onChange={handlePriorityChange} /> 
+                🍽️ 음식
+              </label>
+              <label className="priority-label">
+                <input type="checkbox" name="transport" checked={priorities.transport} onChange={handlePriorityChange} /> 
+                🚌 교통/이동
+              </label>
+            </div>
+          </div>
+
+          {/* Section 3: 호불호 분할 화면 */}
+          <div className="section-title">3. 요청사항 (호불호)</div>
+          
+          <div className="split-container">
+            {/* 긍정적 요구사항 */}
+            <div className="split-box like-box">
+              <div className="like-title">🙆‍♂️ 이건 꼭 해주세요! (Likes)</div>
+              <textarea 
+                placeholder="예: 오션뷰 숙소 필수, 하루 한 끼는 현지식, 아침엔 여유롭게..."
+                value={positiveReq} onChange={(e)=>setPositiveReq(e.target.value)}
+              />
+            </div>
+
+            {/* 부정적 요구사항 */}
+            <div className="split-box hate-box">
+              <div className="hate-title">🙅‍♂️ 이건 싫어요! (Dislikes)</div>
+              <textarea 
+                placeholder="예: 너무 많이 걷는 일정 X, 향신료 강한 음식 불호, 게스트하우스 X..."
+                value={negativeReq} onChange={(e)=>setNegativeReq(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <button type="submit" className="submit-btn">
+            의뢰서 등록하기
+          </button>
+
+        </form>
+      </div>
     </div>
   );
-};
-
-const Card = ({ icon, label, value, onClick }) => (
-  <div className="setting-card" onClick={onClick}>
-    <i className={`fas ${icon} card-icon`}></i>
-    <span className="card-label">{label}</span>
-    <span className="card-value">{value || '선택'}</span>
-  </div>
-);
+}
 
 export default CreateTrip;
