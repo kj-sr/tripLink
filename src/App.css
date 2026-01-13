@@ -638,3 +638,312 @@ body {
   box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1); /* 파란색 은은한 그림자 */
   border: 1px solid #eff6ff;
 }
+
+/* --- Home 피드 액션 (북마크/댓글) 스타일 --- */
+
+.feed-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.action-icon-btn {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.action-icon-btn:hover {
+  background-color: #f5f5f5;
+}
+
+/* 북마크 활성화 상태 (파란색) */
+.active-bookmark {
+  color: #0095f6;
+}
+
+.count-text {
+  font-size: 12px;
+  color: #999;
+}
+
+/* --- 댓글 섹션 스타일 --- */
+.comments-section {
+  margin-top: 15px;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 15px;
+  animation: fadeIn 0.3s;
+}
+
+.comments-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  /* 스크롤바 커스텀 */
+  scrollbar-width: thin;
+}
+
+.comment-item {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  align-items: flex-start;
+}
+
+.comment-author {
+  font-weight: bold;
+  color: #333;
+  white-space: nowrap;
+}
+
+.comment-text {
+  color: #555;
+  line-height: 1.4;
+}
+
+.no-comments {
+  text-align: center;
+  color: #aaa;
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+/* 댓글 입력 폼 */
+.comment-form {
+  display: flex;
+  gap: 8px;
+}
+
+.comment-input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 13px;
+  outline: none;
+}
+
+.comment-input:focus {
+  border-color: #0095f6;
+}
+
+.comment-submit-btn {
+  background-color: #0095f6;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 0 15px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.comment-submit-btn:hover {
+  background-color: #007bb5;
+}
+
+/* 애니메이션 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 댓글 삭제 버튼 스타일 --- */
+
+/* 댓글 한 줄을 가로로 정렬 (내용 + 삭제버튼) */
+.comment-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.comment-content {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex: 1; /* 남은 공간 차지 */
+}
+
+/* 삭제 버튼 (작은 X) */
+.comment-delete-btn {
+  background: none;
+  border: none;
+  color: #bbb;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 5px;
+  transition: color 0.2s;
+}
+
+.comment-delete-btn:hover {
+  color: #ff4d4f; /* 마우스 올리면 빨간색 */
+}
+
+/* --- 상세 페이지 (TripDetail) 스타일 --- */
+.detail-container {
+  padding: 20px;
+  background-color: #fff;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+.detail-header {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0 5px;
+  color: #333;
+}
+
+.detail-title {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.detail-footer-msg {
+  margin-top: 30px;
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+}
+
+/* --- FeedCard 클릭 효과 --- */
+.feed-header.clickable {
+  cursor: pointer;
+}
+
+.feed-header.clickable:hover .feed-title {
+  color: #0095f6; /* 마우스 올리면 파란색 */
+}
+
+.arrow-icon {
+  font-size: 12px;
+  color: #999;
+  margin-left: 5px;
+}
+
+/* 홈 화면 데이터 없을 때 */
+.empty-feed {
+  text-align: center;
+  padding: 50px;
+  color: #888;
+}
+
+/* --- 좋아요 & 북마크 스타일 --- */
+
+/* 좋아요 활성화 (빨간색) */
+.active-like {
+  color: #ed4956; 
+  /* font-weight: bold; */
+}
+
+/* 북마크 활성화 (파란색) */
+.active-bookmark {
+  color: #0095f6;
+}
+
+/* 홈 화면에서 보이는 단순 텍스트 아이콘 */
+.action-info-item {
+  font-size: 13px;
+  color: #888;
+  display: flex;
+  align-items: center;
+  margin-left: auto; /* 오른쪽 끝으로 밀기 */
+}
+
+/* --- 상세 페이지 전용 스타일 --- */
+
+.detail-features {
+  animation: fadeIn 0.3s;
+}
+
+/* 여행 제안하기 버튼 (강조) */
+.proposal-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #333, #000);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+
+.proposal-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #444, #222);
+}
+
+/* 상세페이지에서는 카드 그림자를 없애서 자연스럽게 */
+.feed-card.detail-mode {
+  box-shadow: none;
+  border: none;
+  padding: 0; 
+}
+
+/* --- FeedCard 인터랙션 스타일 (최종 수정) --- */
+
+/* 1. 클릭 가능한 영역 (기본 설정) */
+.feed-content-clickable {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out; /* 모든 변화를 부드럽게 */
+  
+  /* 마우스 올렸을 때 배경색이 꽉 차보이게 여백 조정 */
+  padding: 12px;
+  margin: -12px; 
+  border-radius: 12px;
+}
+
+/* 2. [홈 화면] 마우스 올렸을 때 (Hover 효과) */
+/* :not(.detail-mode) -> 상세페이지가 아닐 때만 적용됨 */
+.feed-card:not(.detail-mode) .feed-content-clickable:hover {
+  background-color: #f0f7ff; /* 아주 연한 파란색 배경 */
+  transform: translateY(-3px); /* 공중으로 살짝 붕 뜸 */
+  box-shadow: 0 4px 15px rgba(0, 149, 246, 0.15); /* 파란빛 그림자 */
+}
+
+/* 3. [상세 페이지] 효과 제거 (Reset) */
+/* 상세페이지에서는 그냥 평범한 텍스트처럼 보이게 함 */
+.detail-mode .feed-content-clickable {
+  cursor: default; /* 손가락 모양 없앰 */
+  padding: 0;      /* 여백 원상복구 */
+  margin: 0;
+}
+
+.detail-mode .feed-content-clickable:hover {
+  background-color: transparent; /* 배경색 변경 없음 */
+  transform: none;               /* 움직임 없음 */
+  box-shadow: none;              /* 그림자 없음 */
+}
+
+.detail-mode .feed-content-clickable:hover .feed-title {
+  color: #333; /* 제목 색상 유지 */
+}

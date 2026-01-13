@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-// import './App.css'; // main.jsx에서 import했다면 생략 가능, 아니면 유지
+import './App.css';
 
 import { db, auth } from './firebase'; 
 import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
@@ -10,79 +10,80 @@ import AuthPage from './pages/AuthPage';
 import Home from './pages/Home';
 import CreateTrip from './pages/CreateTrip';
 import MyPage from './pages/MyPage';
+import TripDetail from './pages/TripDetail';
 
 function App() {
   const [currentUser, setCurrentUser] = useState(() => JSON.parse(localStorage.getItem('currentUser')) || null);
   const [currentTab, setCurrentTab] = useState('home');
   const [requests, setRequests] = useState([]);
+  
+  // 선택된 여행 정보 저장
+  const [selectedTrip, setSelectedTrip] = useState(null);
 
-  // 1. 실시간 데이터 불러오기
   useEffect(() => {
     if (!db) return;
     const q = query(collection(db, "requests"), orderBy("createdAt", "desc"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const reqList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setRequests(reqList);
+      setRequests(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     });
     return () => unsubscribe();
   }, []);
 
-  // 2. 로그인 상태 유지
   useEffect(() => {
     if (currentUser) localStorage.setItem('currentUser', JSON.stringify(currentUser));
     else localStorage.removeItem('currentUser');
   }, [currentUser]);
 
-  // 3. 로그아웃 처리
   const handleLogout = () => {
     if (window.confirm("로그아웃 하시겠습니까?")) {
       signOut(auth).then(() => {
         setCurrentUser(null);
         setCurrentTab('home');
-      }).catch((error) => {
-        console.error(error);
-        setCurrentUser(null);
-      });
+      }).catch((error) => console.error(error));
     }
   };
 
-  // 4. 로그인 안 되어 있으면 AuthPage
-  if (!currentUser) {
-    return <AuthPage onLogin={(user) => setCurrentUser(user)} />;
-  }
+  // 여행 클릭 시 상세 페이지로 이동
+  const handleTripClick = (trip) => {
+    setSelectedTrip(trip);
+    setCurrentTab('detail');
+  };
 
-  // 5. 탭 화면 렌더링
+  if (!currentUser) return <AuthPage onLogin={(user) => setCurrentUser(user)} />;
+
   const renderContent = () => {
     switch (currentTab) {
       case 'home':
         return (
           <>
-            {/* 스타일 클래스로 분리됨 */}
-            <div className="home-brand-banner">
-              🌍 TripLink
-            </div>
-            <Home feeds={requests} />
+            <div className="home-brand-banner">🌍 TripLink</div>
+            <Home 
+              feeds={requests} 
+              currentUser={currentUser} 
+              onTripClick={handleTripClick} 
+            />
           </>
         );
-      
       case 'create':
         return <CreateTrip currentUser={currentUser} onCompleted={() => setCurrentTab('home')} />;
-      
       case 'mypage':
         return <MyPage currentUser={currentUser} allFeeds={requests} />;
-      
+      case 'detail':
+        return (
+          <TripDetail 
+            trip={selectedTrip} 
+            currentUser={currentUser} 
+            onBack={() => setCurrentTab('home')} 
+          />
+        );
       default:
-        return <Home feeds={requests} />;
+        return <Home feeds={requests} currentUser={currentUser} onTripClick={handleTripClick} />;
     }
   };
 
   return (
     <>
-      {/* 로그아웃 버튼 클래스 적용 */}
-      <button onClick={handleLogout} className="logout-floating-btn">
-        🚪 로그아웃
-      </button>
-
+      <button onClick={handleLogout} className="logout-floating-btn">🚪 로그아웃</button>
       <MainLayout currentTab={currentTab} onTabChange={setCurrentTab}>
         {renderContent()}
       </MainLayout>

@@ -43,6 +43,9 @@ const THEME_OPTIONS = [
 const PRIORITY_OPTIONS = ["숙소 퀄리티", "숙소 가성비", "맛집/카페", "교통/이동", "관광/사진", "액티비티", "쇼핑", "휴식"];
 
 function CreateTrip({ currentUser, onCompleted }) {
+  const [customTitle, setCustomTitle] = useState("");
+  const [useDefaultTitle, setUseDefaultTitle] = useState(false);
+
   const [maleCount, setMaleCount] = useState(1);
   const [femaleCount, setFemaleCount] = useState(1);
   
@@ -64,9 +67,9 @@ function CreateTrip({ currentUser, onCompleted }) {
   const [negativeReq, setNegativeReq] = useState("");
 
   const totalCount = parseInt(maleCount) + parseInt(femaleCount);
-
-  // ★ 인원 수 옵션 (0명 ~ 5명)
   const getCountOptions = () => Array.from({length: 6}, (_, i) => i);
+
+  const getDefaultTitle = () => `${locStep3} 여행 (${totalCount}명)`;
 
   const handleStep1Change = (e) => {
     const newVal = e.target.value;
@@ -84,6 +87,14 @@ function CreateTrip({ currentUser, onCompleted }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    let finalTitle = customTitle;
+    if (useDefaultTitle) {
+      finalTitle = getDefaultTitle();
+    } else {
+      if (!finalTitle.trim()) return alert("여행 제목을 입력해주세요!");
+    }
+
     if (totalCount === 0) return alert("최소 1명 이상의 인원을 선택해주세요.");
     if (!startDate || !endDate) return alert("여행 일정을 선택해주세요!");
     if (!rank1 || !rank2 || !rank3) return alert("우선순위를 모두 선택해주세요.");
@@ -97,7 +108,9 @@ function CreateTrip({ currentUser, onCompleted }) {
         userId: currentUser.uid,
         userEmail: currentUser.email,
         nickname: currentUser.nickname || "익명",
-        title: `${locStep2} ${locStep3} 여행 (${totalCount}명)`, 
+        
+        title: finalTitle,
+        
         personnel: personnelString,
         maleCount: maleCount,
         femaleCount: femaleCount,
@@ -131,17 +144,36 @@ function CreateTrip({ currentUser, onCompleted }) {
         
         <form onSubmit={handleSubmit}>
           
+          <div className="section-title" style={{ marginTop: 0 }}>0. 여행 제목</div>
+          <div className="input-group" style={{ marginBottom: '20px' }}>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+              <input 
+                type="text" 
+                className="input-field" 
+                placeholder="나만의 여행 제목을 입력하세요 (예: 힐링 제주 여행)"
+                value={useDefaultTitle ? getDefaultTitle() : customTitle}
+                onChange={(e) => setCustomTitle(e.target.value)}
+                disabled={useDefaultTitle}
+                style={{ flex: 1, backgroundColor: useDefaultTitle ? '#f0f0f0' : '#fff' }}
+              />
+              {/* ★ 수정된 부분: style={{ fontWeight: 'bold' }} 제거하고 깔끔하게 */}
+              <label className="checkbox-label" style={{ fontSize: '14px', color: '#333' }}>
+                <input 
+                  type="checkbox" 
+                  checked={useDefaultTitle} 
+                  onChange={(e) => setUseDefaultTitle(e.target.checked)} 
+                /> 
+                기본 제목 사용
+              </label>
+            </div>
+          </div>
+          
           <div className="section-title">1. 누구와 언제 가시나요?</div>
           
-          {/* 인원구성 & 여행일정 Row (CSS 클래스로 스타일 대체) */}
           <div className="input-row input-row-start">
-            
-            {/* 인원 구성 */}
             <div className="input-group">
               <label className="label">인원 구성</label>
               <div className="gender-row">
-                
-                {/* 남자 */}
                 <div className="gender-col">
                   <div className="sub-label">남자</div>
                   <select 
@@ -155,7 +187,6 @@ function CreateTrip({ currentUser, onCompleted }) {
                   </select>
                 </div>
 
-                {/* 여자 */}
                 <div className="gender-col">
                   <div className="sub-label">여자</div>
                   <select 
@@ -169,7 +200,6 @@ function CreateTrip({ currentUser, onCompleted }) {
                   </select>
                 </div>
 
-                {/* 합계 */}
                 <div className="gender-col-small">
                   <div className="sub-label">합계</div>
                   <div className="total-display">
@@ -179,10 +209,8 @@ function CreateTrip({ currentUser, onCompleted }) {
               </div>
             </div>
 
-            {/* 여행 일정 */}
             <div className="input-group flex-2">
               <label className="label">여행 일정</label>
-              {/* CSS 클래스로 높이 조절 */}
               <div className="label-spacer"></div> 
               <DatePicker
                 selectsRange={true}
