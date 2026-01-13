@@ -6,6 +6,7 @@ import {
 } from "firebase/firestore";
 
 function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
+  // 1. 좋아요/북마크 상태
   const [isLiked, setIsLiked] = useState(
     feed.likedBy?.includes(currentUser?.uid) || false
   );
@@ -16,13 +17,16 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
 
+  // DB 동기화
   useEffect(() => {
     const serverLike = feed.likedBy?.includes(currentUser?.uid) || false;
     const serverBookmark = feed.bookmarkedBy?.includes(currentUser?.uid) || false;
+    
     if (isLiked !== serverLike) setIsLiked(serverLike);
     if (isBookmarked !== serverBookmark) setIsBookmarked(serverBookmark);
   }, [feed, currentUser, isLiked, isBookmarked]);
 
+  // 댓글 로딩 (상세화면일 때만)
   useEffect(() => {
     if (!isDetailView) return;
     const q = query(collection(db, "requests", feed.id, "comments"), orderBy("createdAt", "asc"));
@@ -32,6 +36,7 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
     return () => unsubscribe();
   }, [isDetailView, feed.id]);
 
+  // 좋아요 토글
   const toggleLike = async (e) => {
     e.stopPropagation();
     if (!currentUser) return alert("로그인이 필요합니다.");
@@ -44,6 +49,7 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
     } catch (err) { setIsLiked(!next); }
   };
 
+  // 북마크 토글
   const toggleBookmark = async (e) => {
     e.stopPropagation();
     if (!currentUser) return alert("로그인이 필요합니다.");
@@ -56,6 +62,7 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
     } catch (err) { setIsBookmarked(!next); }
   };
 
+  // 댓글 등록
   const handleSubmitComment = async (e) => {
     e.preventDefault();
     if (!newComment.trim()) return;
@@ -71,6 +78,7 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
     } catch (err) { console.error(err); }
   };
 
+  // 댓글 삭제
   const handleDeleteComment = async (commentId) => {
     if (!window.confirm("삭제하시겠습니까?")) return;
     try {
@@ -89,12 +97,11 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
   return (
     <div className={`feed-card ${isDetailView ? 'detail-mode' : ''}`}>
       
-      {/* ★ [수정됨] 클릭 영역 Wrapper 시작 (제목 ~ Likes/Dislikes) */}
+      {/* 클릭 영역 Wrapper (제목 ~ Likes/Dislikes) */}
       <div 
         className="feed-content-clickable"
         onClick={() => !isDetailView && onClickTitle && onClickTitle(feed)}
       >
-        {/* 헤더 */}
         <div className="feed-header">
           <h3 className="feed-title">
             {feed.title} {!isDetailView && <span className="arrow-icon">&gt;</span>}
@@ -107,7 +114,6 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
           </div>
         </div>
 
-        {/* 뱃지 정보 */}
         {isNewFormat && (
           <div className="feed-badges">
             <span className="badge location-badge">📍 {feed.location.region} {feed.location.city}</span>
@@ -119,13 +125,11 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
 
         <hr className="feed-divider" />
 
-        {/* 일정 */}
         <div className="feed-section">
           <span className="section-label">📅 일정:</span>
           <span className="section-value">{formatDate(feed.startDate)} ~ {formatDate(feed.endDate)}</span>
         </div>
 
-        {/* 호불호 상세 */}
         {isNewFormat && (
           <div className="req-container">
             <div className="req-box like-req">
@@ -139,10 +143,9 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
           </div>
         )}
       </div> 
-      {/* ★ 클릭 영역 Wrapper 끝 */}
+      {/* Wrapper 끝 */}
 
-
-      {/* --- 액션 버튼 영역 (여기는 클릭해도 이동 안 함) --- */}
+      {/* 액션 버튼 (좋아요/북마크) */}
       <div className="feed-actions">
         <button className={`action-icon-btn ${isLiked ? 'active-like' : ''}`} onClick={toggleLike}>
           {isLiked ? "❤️" : "🤍"} 좋아요 <span className="count-text">{feed.likedBy ? feed.likedBy.length : 0}</span>
@@ -159,13 +162,13 @@ function FeedCard({ feed, currentUser, onClickTitle, isDetailView }) {
         )}
       </div>
 
-      {/* --- [상세 페이지 전용] 댓글 & 제안 --- */}
+      {/* 상세 페이지일 때: 댓글 영역만 표시 (제안 버튼 삭제됨) */}
       {isDetailView && (
         <div className="detail-features">
           <hr className="feed-divider" />
-          <button className="proposal-btn" onClick={() => alert("제안서 작성 기능은 준비 중입니다! 🚀")}>
-            📝 이 여행 제안하기
-          </button>
+          
+          {/* ❌ 삭제됨: <button className="proposal-btn" ...> */}
+          {/* 버튼은 이제 TripDetail.jsx의 하단바(fixed-bottom-action)에서 담당합니다. */}
 
           <div className="comments-section">
             <h4 style={{margin:'0 0 10px 0', fontSize:'14px'}}>💬 댓글 ({comments.length})</h4>

@@ -207,6 +207,16 @@ body {
   font-size: 14px;
 }
 
+.checkbox-label {
+  font-size: 13px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 /* 여행 일정 라벨 높이 맞춤용 */
 .label-spacer {
   height: 18px;
@@ -319,7 +329,7 @@ body {
 
 
 /* =========================================
-   3. Home Page (피드 카드 스타일)
+   3. Home Page & Feed Card (목록 및 상세 카드)
    ========================================= */
 
 .home-container {
@@ -338,6 +348,13 @@ body {
   border: 1px solid #eee;
 }
 
+/* 홈 화면 데이터 없을 때 */
+.empty-feed {
+  text-align: center;
+  padding: 50px;
+  color: #888;
+}
+
 /* 헤더 */
 .feed-header {
   margin-bottom: 15px;
@@ -352,6 +369,48 @@ body {
   color: #888;
 }
 .feed-author { font-weight: bold; margin-right: 10px; color: #555; }
+
+/* FeedCard 클릭 효과 (Wrapper) */
+.feed-content-clickable {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  padding: 12px;
+  margin: -12px; 
+  border-radius: 12px;
+}
+
+/* [홈 화면] Hover 효과 */
+.feed-card:not(.detail-mode) .feed-content-clickable:hover {
+  background-color: #f0f7ff;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 15px rgba(0, 149, 246, 0.15);
+}
+
+.arrow-icon {
+  font-size: 12px;
+  color: #999;
+  margin-left: 5px;
+}
+
+/* [상세 페이지] 효과 제거 */
+.feed-card.detail-mode {
+  box-shadow: none;
+  border: none;
+  padding: 0; 
+}
+.detail-mode .feed-content-clickable {
+  cursor: default;
+  padding: 0;
+  margin: 0;
+}
+.detail-mode .feed-content-clickable:hover {
+  background-color: transparent;
+  transform: none;
+  box-shadow: none;
+}
+.detail-mode .feed-content-clickable:hover .feed-title {
+  color: #333;
+}
 
 /* 뱃지들 */
 .feed-badges {
@@ -394,16 +453,6 @@ body {
   color: #333;
 }
 
-/* 우선순위 텍스트 */
-.priority-tags {
-  display: flex;
-  gap: 10px;
-}
-.priority-tag { font-size: 13px; font-weight: 600; }
-.rank-1-text { color: #d4a017; }
-.rank-2-text { color: #7f8c8d; }
-.rank-3-text { color: #a05a2c; }
-
 /* 피드 내 호불호 박스 */
 .req-container {
   display: flex;
@@ -421,225 +470,10 @@ body {
 .like-req { background-color: #f0f9ff; border: 1px solid #b8e6ff; }
 .hate-req { background-color: #fff5f5; border: 1px solid #ffcccc; }
 
-/* 하단 버튼 */
-.feed-footer {
-  margin-top: 20px;
-  display: flex;
-  gap: 10px;
-}
-.action-btn {
-  flex: 1;
-  padding: 10px;
-  border: 1px solid #ddd;
-  background: #fff;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-  color: #555;
-}
-.primary-btn {
-  background: #333;
-  color: #fff;
-  border: none;
-}
-
 
 /* =========================================
-   4. My Page (티켓 스타일)
+   4. Feed Actions (좋아요/북마크/댓글)
    ========================================= */
-
-.mypage-container {
-  padding: 20px;
-  padding-bottom: 80px;
-  background-color: #fff;
-  min-height: 100vh;
-}
-
-/* 프로필 영역 */
-.profile-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 25px;
-  margin-top: 10px;
-}
-.profile-avatar {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0095f6, #0066cc);
-  color: #fff;
-  font-size: 28px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 20px;
-  box-shadow: 0 4px 10px rgba(0, 149, 246, 0.3);
-}
-.profile-info {
-  flex: 1;
-}
-.profile-name {
-  margin: 0;
-  font-size: 20px;
-  color: #333;
-}
-.profile-email {
-  margin: 5px 0 10px 0;
-  color: #888;
-  font-size: 14px;
-}
-.profile-stats {
-  font-size: 14px;
-  color: #555;
-}
-
-.mypage-divider {
-  border: none;
-  border-top: 1px solid #f0f0f0;
-  margin: 20px 0;
-}
-
-/* 그리드 레이아웃 */
-.mypage-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
-}
-
-/* 티켓 카드 스타일 */
-.mypage-card {
-  background: #f9f9f9;
-  border: 1px solid #eee;
-  border-radius: 12px;
-  padding: 15px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: transform 0.2s;
-  min-height: 120px;
-}
-.mypage-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-  background: #fff;
-  border-color: #0095f6;
-}
-
-.card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 10px;
-}
-.card-location {
-  font-weight: bold;
-  font-size: 15px;
-  color: #333;
-  word-break: keep-all;
-  line-height: 1.3;
-}
-.card-badge {
-  font-size: 10px;
-  background-color: #e3f2fd;
-  color: #1976d2;
-  padding: 3px 6px;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-
-.card-body {
-  margin-bottom: 10px;
-}
-.card-date {
-  font-size: 12px;
-  color: #888;
-  margin-bottom: 5px;
-}
-.card-details {
-  font-size: 12px;
-  color: #666;
-  display: flex;
-  gap: 8px;
-}
-
-.card-footer {
-  border-top: 1px dashed #ddd;
-  padding-top: 8px;
-  text-align: right;
-}
-.status-text {
-  font-size: 11px;
-  color: #0095f6;
-  font-weight: bold;
-}
-
-/* 데이터 없을 때 */
-.empty-state {
-  text-align: center;
-  padding: 50px 20px;
-  color: #999;
-}
-.empty-btn {
-  margin-top: 15px;
-  padding: 10px 20px;
-  background-color: #333;
-  color: white;
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
-}
-
-@media (min-width: 600px) {
-  .mypage-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* --- App.jsx 전용 스타일 (로그아웃 버튼 & 홈 배너) --- */
-
-/* 우측 상단 로그아웃 버튼 (둥근 캡슐 형태) */
-.logout-floating-btn {
-  position: fixed;
-  top: 12px;
-  right: 16px;
-  z-index: 9999;
-  background-color: rgba(0, 0, 0, 0.6); /* 반투명 검정 */
-  color: white;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  transition: background-color 0.2s;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.logout-floating-btn:hover {
-  background-color: rgba(0, 0, 0, 0.8);
-}
-
-/* 홈 화면 상단 브랜드 배너 */
-.home-brand-banner {
-  padding: 20px;
-  background: #fff;
-  margin-bottom: 20px;
-  border-radius: 16px;
-  text-align: center;
-  
-  /* TripLink 브랜드 폰트 스타일 통일 */
-  font-size: 1.5rem;
-  font-weight: 900; /* 아주 굵게 */
-  color: #3b82f6; /* 브랜드 블루 컬러 */
-  letter-spacing: -0.5px;
-  
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1); /* 파란색 은은한 그림자 */
-  border: 1px solid #eff6ff;
-}
-
-/* --- Home 피드 액션 (북마크/댓글) 스타일 --- */
 
 .feed-actions {
   display: flex;
@@ -668,39 +502,74 @@ body {
   background-color: #f5f5f5;
 }
 
-/* 북마크 활성화 상태 (파란색) */
-.active-bookmark {
-  color: #0095f6;
-}
+/* 좋아요/북마크 활성화 상태 */
+.active-like { color: #ed4956; }
+.active-bookmark { color: #0095f6; }
 
 .count-text {
   font-size: 12px;
   color: #999;
 }
 
-/* --- 댓글 섹션 스타일 --- */
+.action-info-item {
+  font-size: 13px;
+  color: #888;
+  display: flex;
+  align-items: center;
+  margin-left: auto; 
+}
+
+
+/* =========================================
+   5. Comments & Proposals (댓글 및 제안)
+   ========================================= */
+
+/* 상세 페이지 기능 영역 */
+.detail-features {
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 댓글 섹션 */
 .comments-section {
   margin-top: 15px;
   background-color: #f9f9f9;
   border-radius: 12px;
   padding: 15px;
-  animation: fadeIn 0.3s;
 }
 
 .comments-list {
   max-height: 200px;
   overflow-y: auto;
   margin-bottom: 10px;
-  /* 스크롤바 커스텀 */
   scrollbar-width: thin;
 }
 
-.comment-item {
+.no-comments {
+  text-align: center;
+  color: #aaa;
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+/* 댓글 아이템 */
+.comment-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.comment-content {
   display: flex;
   gap: 8px;
-  font-size: 13px;
-  margin-bottom: 8px;
   align-items: flex-start;
+  flex: 1;
 }
 
 .comment-author {
@@ -714,12 +583,16 @@ body {
   line-height: 1.4;
 }
 
-.no-comments {
-  text-align: center;
-  color: #aaa;
+.comment-delete-btn {
+  background: none;
+  border: none;
+  color: #bbb;
+  cursor: pointer;
   font-size: 12px;
-  margin: 10px 0;
+  padding: 0 5px;
+  transition: color 0.2s;
 }
+.comment-delete-btn:hover { color: #ff4d4f; }
 
 /* 댓글 입력 폼 */
 .comment-form {
@@ -735,10 +608,7 @@ body {
   font-size: 13px;
   outline: none;
 }
-
-.comment-input:focus {
-  border-color: #0095f6;
-}
+.comment-input:focus { border-color: #0095f6; }
 
 .comment-submit-btn {
   background-color: #0095f6;
@@ -750,51 +620,33 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
+.comment-submit-btn:hover { background-color: #007bb5; }
 
-.comment-submit-btn:hover {
-  background-color: #007bb5;
-}
-
-/* 애니메이션 */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* --- 댓글 삭제 버튼 스타일 --- */
-
-/* 댓글 한 줄을 가로로 정렬 (내용 + 삭제버튼) */
-.comment-item-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 8px;
-  font-size: 13px;
-}
-
-.comment-content {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  flex: 1; /* 남은 공간 차지 */
-}
-
-/* 삭제 버튼 (작은 X) */
-.comment-delete-btn {
-  background: none;
+/* 여행 제안하기 버튼 (상세페이지 내부) */
+.proposal-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #333, #000);
+  color: white;
   border: none;
-  color: #bbb;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
-  font-size: 12px;
-  padding: 0 5px;
-  transition: color 0.2s;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+.proposal-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #444, #222);
 }
 
-.comment-delete-btn:hover {
-  color: #ff4d4f; /* 마우스 올리면 빨간색 */
-}
 
-/* --- 상세 페이지 (TripDetail) 스타일 --- */
+/* =========================================
+   6. Trip Detail Page (상세 페이지 레이아웃)
+   ========================================= */
+
 .detail-container {
   padding: 20px;
   background-color: #fff;
@@ -824,126 +676,1313 @@ body {
   color: #333;
 }
 
-.detail-footer-msg {
-  margin-top: 30px;
-  text-align: center;
+/* 하단 고정 액션바 */
+.fixed-bottom-action {
+  position: fixed;
+  bottom: 64px; /* 탭바 높이 고려 */
+  left: 0;
+  width: 100%;
+  padding: 15px 20px;
+  background: white;
+  border-top: 1px solid #eee;
+  box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+  display: flex;
+  justify-content: center;
+  z-index: 20;
+}
+.app-container .fixed-bottom-action {
+  max-width: 420px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.my-post-badge {
+  background: #f0f0f0;
   color: #888;
+  padding: 12px 20px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+
+/* =========================================
+   7. Create Proposal (제안서 작성 페이지)
+   ========================================= */
+/* Tip 박스 스타일 */
+.tip-box {
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 상세 일정 (Time Select + Input) 스타일 */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.schedule-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.time-select {
+  width: 90px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: white;
+  flex-shrink: 0;
+}
+
+.schedule-input {
+  /* 기존 input-field 스타일 상속하되 flex 적용 */
+  flex: 1; 
+  margin-bottom: 0 !important; /* 기존 마진 제거 */
+}
+
+.add-row-btn {
+  margin-top: 8px;
+  background: none;
+  border: 1px dashed #aaa;
+  color: #666;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.add-row-btn:hover {
+  background-color: #f9f9f9;
+  border-color: #888;
+}
+
+.remove-row-btn {
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.remove-row-btn:hover {
+  color: #ff4d4f;
+}
+
+/* --- [핵심] 버튼 높이 통일 스타일 --- */
+.btn-group-equal {
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.btn-equal {
+  flex: 1;              /* 1:1 비율 */
+  height: 48px;         /* 높이 고정 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-equal.cancel {
+  background-color: white;
+  border: 1px solid #ddd;
+  color: #555;
+}
+.btn-equal.cancel:hover {
+  background-color: #f5f5f5;
+}
+
+.btn-equal.submit {
+  background-color: #007bff;
+  border: none;
+  color: white;
+}
+.btn-equal.submit:hover {
+  background-color: #0056b3;
+}
+
+
+/* --- 제안서 작성: 예약 그리드 스타일 --- */
+.section-subtitle {
+  font-size: 15px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12px;
+  border-left: 3px solid #333;
+  padding-left: 8px;
+}
+
+.booking-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.booking-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.booking-item label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+}
+
+/* --- 제안서 작성: Day 카드 슬라이더 스타일 --- */
+.daily-plan-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #f8f9fa;
+  padding: 20px 10px;
+  border-radius: 16px;
+  justify-content: center;
+}
+
+/* 좌우 화살표 버튼 */
+.slider-btn {
+  background: white;
+  border: 1px solid #ddd;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.slider-btn:hover:not(:disabled) {
+  background-color: #333;
+  color: white;
+  border-color: #333;
+}
+
+.slider-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 메인 카드 */
+.day-card {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.day-badge {
+  background-color: #333;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.day-date {
+  color: #888;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 텍스트 입력 영역 */
+.day-textarea {
+  flex: 1;
+  width: 100%;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+  font-family: inherit;
+  background-color: #fcfcfc;
+}
+
+.day-textarea:focus {
+  outline: none;
+  border-color: #0095f6;
+  background-color: white;
+}
+
+.day-card-footer {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #bbb;
+}
+
+.proposal-container {
+  padding: 20px;
+  padding-bottom: 100px;
+  background-color: #fff;
+  min-height: 100vh;
+}
+
+.request-summary-card {
+  background-color: #f8f9fa;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #eee;
+  margin-bottom: 20px;
+}
+
+.request-summary-card h3 {
+  margin: 0 0 15px 0;
+  font-size: 16px;
+  color: #333;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 10px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+}
+.summary-item.full-width { grid-column: span 2; }
+
+.summary-item .label {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+.summary-item .value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #444;
+}
+
+.proposal-textarea {
+  width: 100%;
+  height: 200px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  resize: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.proposal-textarea:focus {
+  outline: none;
+  border-color: #0095f6;
+}
+
+.helper-text {
+  font-size: 12px;
+  color: #0095f6;
+  margin-top: 5px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: 15px;
+  background: #f1f1f1;
+  border: none;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #666;
+}
+
+.proposal-submit {
+  flex: 2;
+  background-color: #0095f6;
+}
+
+/* 요약 카드 내부 리스트 */
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 한 줄 (Row) */
+.summary-row {
+  display: flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  font-size: 14px;
+  gap: 10px;
+}
+
+/* 라벨 (왼쪽 고정 너비) */
+.label-inline {
+  width: 90px; /* 라벨 너비 고정 */
+  font-weight: bold;
+  color: #666;
+  font-size: 13px;
+  flex-shrink: 0; /* 줄어들지 않음 */
+}
+
+/* 값 영역 (오른쪽 나머지) */
+.value-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap; /* 모바일에서 길면 줄바꿈 */
+  color: #333;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+/* 세로 배치 모드 (Likes/Dislikes 용) */
+.summary-row.vertical {
+  align-items: flex-start; /* 위쪽 정렬 */
+}
+.summary-row.vertical .label-inline {
+  margin-top: 2px; /* 텍스트 높이 맞춤 */
+}
+
+/* 긴 텍스트 블록 */
+.value-block {
+  flex: 1;
+  color: #444;
+  line-height: 1.5;
+  background-color: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #eee;
   font-size: 13px;
 }
 
-/* --- FeedCard 클릭 효과 --- */
-.feed-header.clickable {
+/* 구분선 ( | ) */
+.divider {
+  color: #ddd;
+  font-size: 12px;
+}
+
+/* 강조 텍스트 */
+.highlight {
+  font-weight: bold;
+  color: #222;
+}
+
+/* 카드 내부 가로선 */
+.summary-divider {
+  border: none;
+  border-top: 1px dashed #e0e0e0;
+  margin: 5px 0;
+}
+
+/* =========================================
+   8. My Page (마이페이지)
+   ========================================= */
+/* --- 마이페이지 클릭 가능한 카드 --- */
+.mypage-card.clickable-card {
   cursor: pointer;
 }
 
-.feed-header.clickable:hover .feed-title {
-  color: #0095f6; /* 마우스 올리면 파란색 */
+/* 마우스 올렸을 때 효과 강화 (기존 hover 효과와 시너지) */
+.mypage-card.clickable-card:hover {
+  border-color: #0095f6;
 }
 
-.arrow-icon {
-  font-size: 12px;
-  color: #999;
-  margin-left: 5px;
+/* 제안서 뱃지 색상 */
+.proposal-badge {
+  background-color: #333;
+  color: #fff;
 }
 
-/* 홈 화면 데이터 없을 때 */
-.empty-feed {
-  text-align: center;
-  padding: 50px;
-  color: #888;
-}
-
-/* --- 좋아요 & 북마크 스타일 --- */
-
-/* 좋아요 활성화 (빨간색) */
-.active-like {
-  color: #ed4956; 
-  /* font-weight: bold; */
-}
-
-/* 북마크 활성화 (파란색) */
-.active-bookmark {
-  color: #0095f6;
-}
-
-/* 홈 화면에서 보이는 단순 텍스트 아이콘 */
-.action-info-item {
+/* 제안서 카드 바디 */
+.card-details-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
   font-size: 13px;
+}
+
+.detail-label {
   color: #888;
+}
+
+.detail-val {
+  color: #333;
+  font-weight: 500;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-val.price {
+  color: #0095f6;
+  font-weight: bold;
+}
+
+/* 제안서 타입 카드 미세 조정 */
+.mypage-card.proposal-type {
+  border-left: 4px solid #333; /* 왼쪽 띠로 구분 */
+}
+
+.card-footer {
+  /* 기존 스타일 유지하면서 flex 설정 추가 */
+  border-top: 1px dashed #ddd;
+  padding-top: 8px;
+  
+  display: flex; /* 좌우 배치를 위해 flex 사용 */
+  justify-content: space-between; /* 양끝 정렬 */
+  align-items: center;
+}
+
+.card-delete-btn {
+  background: none;
+  border: none;
+  font-size: 11px;
+  color: #ff4d4f; /* 빨간색 */
+  cursor: pointer;
+  padding: 0;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  margin-left: auto; /* 오른쪽 끝으로 밀기 */
+  gap: 3px;
+  opacity: 0.8;
+  transition: opacity 0.2s;
 }
 
-/* --- 상세 페이지 전용 스타일 --- */
-
-.detail-features {
-  animation: fadeIn 0.3s;
+.card-delete-btn:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
-/* 여행 제안하기 버튼 (강조) */
-.proposal-btn {
-  width: 100%;
+/* 상태 텍스트(진행중/저장됨)는 오른쪽 정렬 유지 */
+.status-text {
+  font-size: 11px;
+  color: #0095f6;
+  font-weight: bold;
+  margin-left: auto; /* flexbox에서 오른쪽으로 밀기 */
+}
+
+.mypage-container {
+  padding: 20px;
+  padding-bottom: 80px;
+  background-color: #fff;
+  min-height: 100vh;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25px;
+  margin-top: 10px;
+}
+.profile-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0095f6, #0066cc);
+  color: #fff;
+  font-size: 28px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20px;
+  box-shadow: 0 4px 10px rgba(0, 149, 246, 0.3);
+}
+.profile-info { flex: 1; }
+.profile-name {
+  margin: 0;
+  font-size: 20px;
+  color: #333;
+}
+.profile-email {
+  margin: 5px 0 10px 0;
+  color: #888;
+  font-size: 14px;
+}
+.profile-stats {
+  font-size: 14px;
+  color: #555;
+}
+
+/* 탭 메뉴 */
+.mypage-tabs {
+  display: flex;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+  position: sticky;
+  top: 56px;
+  z-index: 10;
+}
+.tab-btn {
+  flex: 1;
+  padding: 15px 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #999;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  color: #333;
+  border-bottom: 2px solid #333;
+}
+.tab-btn:hover { background-color: #fcfcfc; }
+.mypage-content { padding-top: 20px; }
+
+/* 마이페이지 카드 */
+.mypage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+.mypage-card {
+  background: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 12px;
   padding: 15px;
-  background: linear-gradient(135deg, #333, #000);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s;
+  min-height: 120px;
+}
+.mypage-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  background: #fff;
+  border-color: #0095f6;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.card-location {
+  font-weight: bold;
+  font-size: 15px;
+  color: #333;
+  word-break: keep-all;
+  line-height: 1.3;
+}
+.card-badge {
+  font-size: 10px;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  padding: 3px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.card-body { margin-bottom: 10px; }
+.card-date {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 5px;
+}
+.card-details {
+  font-size: 12px;
+  color: #666;
+  display: flex;
+  gap: 8px;
+}
+.card-footer {
+  border-top: 1px dashed #ddd;
+  padding-top: 8px;
+  text-align: right;
+}
+.status-text {
+  font-size: 11px;
+  color: #0095f6;
+  font-weight: bold;
+}
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #999;
+}
+
+@media (min-width: 600px) {
+  .mypage-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+
+/* =========================================
+   9. App.jsx Specific
+   ========================================= */
+
+.logout-floating-btn {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 9999;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.logout-floating-btn:hover { background-color: rgba(0, 0, 0, 0.8); }
+
+.home-brand-banner {
+  padding: 20px;
+  background: #fff;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #3b82f6;
+  letter-spacing: -0.5px;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.1);
+  border: 1px solid #eff6ff;
+}
+
+/* =========================================
+   10. ProposalCard.jsx Specific
+   ========================================= */
+/* --- 도착한 제안서 리스트 스타일 --- */
+/* =========================================
+   ProposalCard 컴포넌트 스타일 (제안서 읽기)
+   ========================================= */
+
+/* 전체 카드 컨테이너 */
+.proposal-read-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  padding: 24px;
+  background-color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  max-width: 600px;
+  margin: 0 auto 30px auto; /* 중앙 정렬 및 아래 여백 */
+  font-family: 'Pretendard', sans-serif; /* 폰트가 있다면 적용 */
+}
+
+/* 헤더 영역 */
+.proposal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.planner-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.planner-badge {
+  background-color: #333;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.planner-name {
+  font-size: 14px;
+  color: #555;
+  font-weight: 500;
+}
+
+.proposal-date {
+  font-size: 13px;
+  color: #999;
+}
+
+.proposal-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #222;
+  margin-bottom: 8px;
+}
+
+.proposal-price-tag {
+  font-size: 15px;
+  color: #444;
+}
+
+.proposal-price-tag strong {
+  color: #007bff; /* 포인트 컬러 (파랑) */
+  font-size: 18px;
+  margin-left: 4px;
+}
+
+/* 구분선 */
+.proposal-read-card .divider {
+  border: 0;
+  border-top: 1px solid #f0f0f0;
+  margin: 20px 0;
+}
+
+/* ★ 핵심: 블라인드(숨김) 텍스트 효과 ★ */
+.blind-text {
+  background-color: #e9ecef; /* 회색 배경 */
+  color: transparent; /* 글자는 투명하게 */
+  text-shadow: 0 0 8px rgba(0,0,0,0.15); /* 글자를 흐리게 번지게 함 */
+  user-select: none; /* 드래그 복사 방지 */
+  border-radius: 4px;
+  padding: 0 5px;
+  cursor: default;
+}
+
+/* 결제 후 보이는 텍스트 */
+.unblind-text {
+  color: #007bff;
+  font-weight: bold;
+  background-color: rgba(0, 123, 255, 0.08);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+/* 예약 정보 그리드 */
+.section-subtitle {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.section-subtitle.with-margin {
+  margin-top: 30px;
+}
+
+.booking-grid-view {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.booking-view-item {
+  background-color: #f8f9fa;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.view-label {
+  font-size: 12px;
+  color: #888;
+}
+
+.view-value {
+  font-size: 14px;
+  color: #333;
+}
+
+/* 상세 일정 슬라이더 (뷰 모드) */
+.daily-plan-slider.view-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.day-card.view-card {
+  flex: 1;
+  background-color: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-card-header {
+  margin-bottom: 15px;
+}
+
+.day-badge {
+  background-color: #333;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.day-content-text {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #444;
+}
+
+/* 일정 리스트 (시간 + 내용) */
+.schedule-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.schedule-row-view {
+  display: flex;
+  align-items: flex-start;
+}
+
+.schedule-row-view .time-badge {
+  font-weight: bold;
+  color: #555;
+  margin-right: 10px;
+  min-width: 50px; /* 시간 영역 너비 고정 */
+}
+
+.schedule-content {
+  flex: 1;
+  word-break: break-all;
+}
+
+.day-card-footer {
+  text-align: center;
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 15px;
+}
+
+/* 슬라이더 좌우 버튼 */
+.slider-btn {
+  background: none;
+  border: 1px solid #eee;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+
+.slider-btn:hover:not(:disabled) {
+  background-color: #f1f1f1;
+  border-color: #ddd;
+}
+
+.slider-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 결제 유도 버튼 영역 */
+.unlock-action-area {
+  margin-top: 30px;
+  text-align: center;
+  background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.unlock-msg {
+  color: #666;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.unlock-btn-wide {
+  width: 100%;
+  background-color: #007bff;
   color: white;
   border: none;
-  border-radius: 12px;
+  padding: 14px;
+  border-radius: 8px;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.unlock-btn-wide:hover {
+  background-color: #0056b3;
+}
+
+.empty-msg {
+  color: #aaa;
+  font-style: italic;
+  font-size: 14px;
+}
+
+/* 빈 텍스트 (-) 표시 */
+.empty-text {
+  color: #ccc;
+}
+
+.received-proposals-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 8px solid #f3f4f6; /* 굵은 구분선 */
+}
+
+.section-header {
+  font-size: 18px;
+  color: #333;
+  margin-bottom: 15px;
+  padding: 0 5px;
+}
+
+.empty-proposal-msg {
+  text-align: center;
+  padding: 40px;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  color: #888;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* --- ProposalCard (읽기 전용 카드) --- */
+
+.proposal-read-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  padding: 20px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  position: relative;
+  overflow: hidden; /* 블러 오버레이가 튀어나가지 않게 */
+}
+
+.proposal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.planner-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.planner-badge {
+  background: #333;
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.planner-name {
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+}
+
+.proposal-date {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.proposal-title {
+  font-size: 16px;
+  margin: 5px 0;
+  color: #222;
+}
+
+.proposal-price-tag {
+  font-size: 14px;
+  color: #0095f6;
+  text-align: right;
+  margin-bottom: 15px;
+}
+
+/* --- 블라인드(잠금) 효과 핵심 --- */
+
+/* --- 부분 블라인드 안내 팁 (작성 화면) --- */
+.blind-tip {
+  background-color: #fffbe6;
+  border: 1px solid #ffe58f;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.code-snippet {
+  background: #eee;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-weight: bold;
+  color: #d32f2f;
+}
+
+.blur-example {
+  background: #ccc;
+  color: transparent;
+  border-radius: 4px;
+  padding: 0 4px;
+  user-select: none;
+  font-size: 0.9em;
+  display: inline-block;
+  vertical-align: middle;
+  width: 50px; /* 예시용 너비 */
+}
+
+/* --- ProposalCard 부분 블라인드 스타일 --- */
+
+/* 1. 잠긴 텍스트 (블러 처리) */
+.blind-text {
+  color: transparent; /* 글자색 투명하게 */
+  text-shadow: 0 0 7px rgba(0,0,0,0.5); /* 그림자로 흐리게 효과 */
+  background-color: #e0e0e0; /* 회색 배경 */
+  border-radius: 4px;
+  padding: 0 2px;
+  user-select: none; /* 드래그 방지 */
+  cursor: help; /* 마우스 올리면 물음표 */
+  margin: 0 2px;
+  transition: all 0.5s ease;
+}
+
+/* 2. 해제된 텍스트 (강조 표시) */
+.unblind-text {
+  color: #0095f6; /* 파란색 강조 */
+  font-weight: bold;
+  background-color: rgba(0, 149, 246, 0.1);
+  border-radius: 4px;
+  padding: 0 4px;
+  margin: 0 2px;
+  animation: highlightPop 0.5s;
+}
+
+@keyframes highlightPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* 결제 유도 버튼 영역 (카드 하단) */
+.unlock-action-area {
+  margin-top: 20px;
+  text-align: center;
+  background: #f0f7ff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px dashed #0095f6;
+}
+
+.unlock-msg {
+  font-size: 14px;
+  color: #555;
+  margin: 0 0 10px 0;
+  font-weight: bold;
+}
+
+.unlock-btn-wide {
+  background-color: #0095f6;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 149, 246, 0.3);
   transition: transform 0.2s;
 }
 
-.proposal-btn:hover {
+.unlock-btn-wide:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #444, #222);
+  background-color: #007bb5;
 }
 
-/* 상세페이지에서는 카드 그림자를 없애서 자연스럽게 */
-.feed-card.detail-mode {
-  box-shadow: none;
-  border: none;
-  padding: 0; 
-}
-
-/* --- FeedCard 인터랙션 스타일 (최종 수정) --- */
-
-/* 1. 클릭 가능한 영역 (기본 설정) */
-.feed-content-clickable {
-  cursor: pointer;
-  transition: all 0.2s ease-in-out; /* 모든 변화를 부드럽게 */
+/* 잠금 오버레이 (버튼 포함) */
+.lock-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10; /* 내용물보다 위에 */
   
-  /* 마우스 올렸을 때 배경색이 꽉 차보이게 여백 조정 */
-  padding: 12px;
-  margin: -12px; 
+  /* 블러 처리된 요소 위에 떠있어야 하므로 별도 처리 필요하지만,
+     부모가 blur되면 자식도 blur됨.
+     따라서 오버레이는 blurWrapper 바깥에 두거나, 
+     지금 구조에서는 overlay 자체에 backdrop-filter를 쓰기보다는
+     Card 전체 구조를 바꿔야 함. */
+  
+  /* 구조 수정: 오버레이는 relative가 아니라 absolute로 카드 전체를 덮는게 맞음 
+     하지만 여기선 간단하게 구현하기 위해 트릭 사용 */
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  
+  /* 중요: 오버레이 자체는 블러되면 안됨. 
+     현재 구조상 부모(.locked)에 blur가 걸려있어 자식인 오버레이도 흐려짐.
+     해결책: ProposalCard.jsx 구조를 보면 overlay가 blind-content-wrapper 안에 있음.
+     이를 밖으로 빼야 함. (아래 코드에서 CSS만으로는 불가, JSX 구조 조금 수정 필요할 수도 있음)
+     -> 하지만 filter는 자식에게 상속되진 않지만 렌더링 결과물에 적용됨.
+     -> ProposalCard.jsx의 JSX 구조상 overlay가 wrapper 안에 있으면 같이 흐려짐.
+     -> ★ JSX 구조를 수정하는 대신 CSS 트릭: 
+        filter를 wrapper 내용물에만 걸고, overlay는 따로 띄우는게 정석.
+  */
+}
+
+/* --- [중요] ProposalCard.jsx 구조 수정 없이 블러 처리하기 위한 CSS 수정 --- */
+/* .blind-content-wrapper 안의 내용물들만 블러 처리 */
+.blind-content-wrapper.locked > *:not(.lock-overlay) {
+  filter: blur(8px);
+  opacity: 0.6;
+}
+
+.blind-content-wrapper.locked .lock-overlay {
+  filter: none; /* 오버레이는 선명하게 */
+  opacity: 1;
+  pointer-events: auto; /* 버튼 클릭 가능 */
+  background: rgba(255, 255, 255, 0.4); /* 배경 살짝 깔아주기 */
+  backdrop-filter: blur(2px); /* 뒤쪽 더 흐리게 */
+}
+
+.lock-message {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  border: 1px solid #eee;
+}
+
+.lock-icon {
+  font-size: 30px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.lock-message p {
+  margin: 0 0 15px 0;
+  font-size: 14px;
+  color: #555;
+  line-height: 1.4;
+}
+
+.unlock-btn {
+  background-color: #0095f6;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+  animation: pulse 2s infinite;
+}
+
+.unlock-btn:hover {
+  background-color: #007bb5;
+  transform: scale(1.05);
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 149, 246, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 149, 246, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 149, 246, 0); }
+}
+
+/* --- 읽기 전용 그리드 스타일 --- */
+.booking-grid-view {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: #f9f9f9;
+  padding: 15px;
   border-radius: 12px;
 }
 
-/* 2. [홈 화면] 마우스 올렸을 때 (Hover 효과) */
-/* :not(.detail-mode) -> 상세페이지가 아닐 때만 적용됨 */
-.feed-card:not(.detail-mode) .feed-content-clickable:hover {
-  background-color: #f0f7ff; /* 아주 연한 파란색 배경 */
-  transform: translateY(-3px); /* 공중으로 살짝 붕 뜸 */
-  box-shadow: 0 4px 15px rgba(0, 149, 246, 0.15); /* 파란빛 그림자 */
+.booking-view-item {
+  display: flex;
+  flex-direction: column;
 }
 
-/* 3. [상세 페이지] 효과 제거 (Reset) */
-/* 상세페이지에서는 그냥 평범한 텍스트처럼 보이게 함 */
-.detail-mode .feed-content-clickable {
-  cursor: default; /* 손가락 모양 없앰 */
-  padding: 0;      /* 여백 원상복구 */
-  margin: 0;
+.view-label {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 2px;
 }
 
-.detail-mode .feed-content-clickable:hover {
-  background-color: transparent; /* 배경색 변경 없음 */
-  transform: none;               /* 움직임 없음 */
-  box-shadow: none;              /* 그림자 없음 */
+.view-value {
+  font-size: 13px;
+  font-weight: bold;
+  color: #333;
 }
 
-.detail-mode .feed-content-clickable:hover .feed-title {
-  color: #333; /* 제목 색상 유지 */
+.day-content-text {
+  white-space: pre-wrap; /* 줄바꿈 유지 */
+  font-size: 14px;
+  color: #444;
+  line-height: 1.6;
+  min-height: 100px;
+}
+
+.proposal-message-box {
+  background: #f0f7ff;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #444;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
